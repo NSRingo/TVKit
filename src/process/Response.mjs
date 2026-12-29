@@ -152,12 +152,14 @@ export async function Response($request, $response) {
 												case "movies": // uts/v3/movies/
 												case "shows": // uts/v3/shows/
 												case "episodes": // uts/v3/episodes/
+												case "extras": // uts/v3/extras/
+												case "playables": // uts/v3/playables/
 												case "sporting-events": {
 													// uts/v3/sporting-events/
 													if (Settings?.isWorkaroundSSLPinning) {
+														// 改写画布各行中卡片的播放地址。
+														// Rewrite playback URLs for the cards in each canvas shelf.
 														let shelves = body?.data?.canvas?.shelves;
-														let backgroundVideo = body?.data?.content?.backgroundVideo;
-														const playables = body?.data?.playables;
 														if (shelves) {
 															shelves = shelves.map(shelf => {
 																if (shelf?.items) {
@@ -173,8 +175,14 @@ export async function Response($request, $response) {
 															});
 															body.data.canvas.shelves = shelves;
 														}
-														if (backgroundVideo) backgroundVideo = setPlayable(backgroundVideo, Settings?.HLSUrl, Settings?.FPSUrl);
-														if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
+
+														// 改写背景视频、横竖版预览和 data.playables 中的播放地址。
+														// Rewrite playback URLs for the background video, tall and wide previews, and entries in data.playables.
+														const content = body?.data?.content;
+														if (content?.backgroundVideo) content.backgroundVideo = setPlayable(content.backgroundVideo, Settings?.HLSUrl, Settings?.FPSUrl);
+														for (const playables of [body?.data?.playables, content?.previewVideoTall?.playables, content?.previewVideoWide?.playables]) {
+															if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
+														}
 													}
 													break;
 												}
