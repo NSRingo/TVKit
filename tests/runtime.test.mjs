@@ -90,7 +90,7 @@ for (const [variant, processResponse, origin, path, body, brandId] of [
 	});
 }
 
-test("dev supplies Lumen brand context from the first entry through Lumen search results", async t => {
+test("dev preserves existing Lumen links in search and Watch Now responses", async t => {
 	t.mock.method(Storage, "getItem", () => ({}));
 	const channelURL = "https://tv.apple.com/us/channel/lumen/tvs.sbd.lumen";
 	const movieURL = "https://tv.apple.com/us/movie/lumen-1580066/umc.cmc.lumen1580066";
@@ -99,30 +99,23 @@ test("dev supplies Lumen brand context from the first entry through Lumen search
 		data: {
 			channels: { "tvs.sbd.lumen": { id: "tvs.sbd.lumen", url: channelURL, universalLinks: [channelURL] } },
 			canvas: {
-				shelves: [{
-					items: [
-						{ id: "tvs.sbd.lumen", url: channelURL },
-						{ id: "umc.cmc.lumen1580066", url: movieURL },
-						{ id: "umc.cmc.other", url: otherURL, images: { shelfItemImage: { url: "https://images.example.test/other.png" } } },
-					],
-				}],
+				shelves: [
+					{
+						items: [
+							{ id: "tvs.sbd.lumen", url: channelURL },
+							{ id: "umc.cmc.lumen1580066", url: movieURL },
+							{ id: "umc.cmc.other", url: otherURL, images: { shelfItemImage: { url: "https://images.example.test/other.png" } } },
+						],
+					},
+				],
 			},
 		},
 	};
-	const request = { url: "https://uts-api.itunes.apple.com/uts/v3/search?pfm=desktop&v=101", headers: {}, $argument: "LogLevel=OFF" };
-	const response = { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-	const actual = JSON.parse((await ResponseDev(request, response)).body);
-	assert.equal(actual.data.channels["tvs.sbd.lumen"].url, `${channelURL}?ctx_brand=tvs.sbd.lumen`);
-	assert.deepEqual(actual.data.channels["tvs.sbd.lumen"].universalLinks, [`${channelURL}?ctx_brand=tvs.sbd.lumen`]);
-	assert.equal(actual.data.canvas.shelves[0].items[0].url, `${channelURL}?ctx_brand=tvs.sbd.lumen`);
-	assert.equal(actual.data.canvas.shelves[0].items[1].url, `${movieURL}?ctx_brand=tvs.sbd.lumen`);
-	assert.equal(actual.data.canvas.shelves[0].items[2].url, otherURL);
-	assert.equal(actual.data.canvas.shelves[0].items[2].images.shelfItemImage.url, "https://images.example.test/other.png");
-	assert.deepEqual(JSON.parse((await ResponseDev(request, response)).body), actual);
-	const nonSearchResponse = { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) };
-	const nonSearch = JSON.parse((await ResponseDev({ ...request, url: "https://uts-api.itunes.apple.com/uts/v3/canvases/Roots/tahoma_watchnow?pfm=desktop&v=101" }, nonSearchResponse)).body);
-	assert.equal(nonSearch.data.canvas.shelves[0].items[0].url, `${channelURL}?ctx_brand=tvs.sbd.lumen`);
-	assert.equal(nonSearch.data.canvas.shelves[0].items[1].url, movieURL);
+	for (const path of ["/uts/v3/search", "/uts/v3/canvases/Roots/tahoma_watchnow"]) {
+		const request = { url: `https://uts-api.itunes.apple.com${path}?pfm=desktop&v=101`, headers: {}, $argument: "Brands=Lumen&LogLevel=OFF" };
+		const response = await ResponseDev(request, { headers: { "Content-Type": "application/json" }, body: JSON.stringify(body) });
+		assert.deepEqual(JSON.parse(response.body), body, path);
+	}
 });
 
 test("Storage precedence merges nested settings and preserves database defaults", t => {
