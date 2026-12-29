@@ -104,21 +104,14 @@ export async function Response($request, $response) {
 						case "/uts/v3/canvases/Channels/tvs.sbd.7000": {
 							// MLS Season Pass
 							if (Settings?.isWorkaroundSSLPinning) {
-								let shelves = body?.data?.canvas?.shelves;
-								if (shelves) {
-									shelves = shelves.map(shelf => {
-										if (shelf?.items) {
-											shelf.items = shelf.items.map(item => {
-												let playable = item?.playable || item?.videos?.shelfVideoTall;
-												const playables = item?.playables;
-												if (playable) playable = setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
-												if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
-												return item;
-											});
-										}
-										return shelf;
-									});
-									body.data.canvas.shelves = shelves;
+								const shelves = body?.data?.canvas?.shelves;
+								for (const shelf of shelves ?? []) {
+									for (const item of shelf?.items ?? []) {
+										const playable = item?.playable || item?.videos?.shelfVideoTall;
+										const playables = item?.playables;
+										if (playable) setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
+										if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
+									}
 								}
 							}
 							break;
@@ -131,14 +124,11 @@ export async function Response($request, $response) {
 							// 精選推薦
 							if (Settings?.isWorkaroundSSLPinning) {
 								const shelf = body?.data?.shelf;
-								if (shelf?.items) {
-									shelf.items = shelf.items.map(item => {
-										let playable = item?.playable || item?.videos?.shelfVideoTall;
-										const playables = item?.playables;
-										if (playable) playable = setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
-										if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
-										return item;
-									});
+								for (const item of shelf?.items ?? []) {
+									const playable = item?.playable || item?.videos?.shelfVideoTall;
+									const playables = item?.playables;
+									if (playable) setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
+									if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
 								}
 							}
 							break;
@@ -159,21 +149,14 @@ export async function Response($request, $response) {
 													if (Settings?.isWorkaroundSSLPinning) {
 														// 改写画布各行中卡片的播放地址。
 														// Rewrite playback URLs for the cards in each canvas shelf.
-														let shelves = body?.data?.canvas?.shelves;
-														if (shelves) {
-															shelves = shelves.map(shelf => {
-																if (shelf?.items) {
-																	shelf.items = shelf.items.map(item => {
-																		let playable = item?.playable || item?.videos?.shelfVideoTall;
-																		if (playable) playable = setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
-																		const playables = item?.playables;
-																		if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
-																		return item;
-																	});
-																}
-																return shelf;
-															});
-															body.data.canvas.shelves = shelves;
+														const shelves = body?.data?.canvas?.shelves;
+														for (const shelf of shelves ?? []) {
+															for (const item of shelf?.items ?? []) {
+																const playable = item?.playable || item?.videos?.shelfVideoTall;
+																const playables = item?.playables;
+																if (playable) setPlayable(playable, Settings?.HLSUrl, Settings?.FPSUrl);
+																if (playables) Object.keys(playables).forEach(playable => (playables[playable] = setPlayable(playables[playable], Settings?.HLSUrl, Settings?.FPSUrl)));
+															}
 														}
 
 														// 改写背景视频、横竖版预览和 data.playables 中的播放地址。
