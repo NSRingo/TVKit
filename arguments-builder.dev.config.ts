@@ -7,7 +7,7 @@ const devBrands: ArgumentItem = {
 	name: "启用的品牌",
 	type: "array",
 	boxJsType: "checkboxes",
-	defaultValue: database.TV.Settings.Brands,
+	defaultValue: database.TVKit.Settings.Brands,
 	options: [
 		{ key: "AppleTV", label: "Apple TV" },
 		{ key: "F1", label: "F1（一级方程式赛车）" },

@@ -94,7 +94,7 @@ const localeNames: Record<string, string> = {
 	Netflix: "Netflix",
 };
 
-export const locales: ArgumentItem[] = Object.entries(database.TV.Settings.Locale).map(([key, defaultValue]) => ({
+export const locales: ArgumentItem[] = Object.entries(database.TVKit.Settings.Locale).map(([key, defaultValue]) => ({
 	key: `Locale.${key}`,
 	name: `[地区] ${localeNames[key]} 语言与地区`,
 	type: "string",
@@ -108,7 +108,7 @@ const brands: ArgumentItem = {
 	name: "启用的品牌",
 	type: "array",
 	boxJsType: "checkboxes",
-	defaultValue: database.TV.Settings.Brands,
+	defaultValue: database.TVKit.Settings.Brands,
 	options: [
 		{ key: "AppleTV", label: "Apple TV" },
 		{ key: "F1", label: "F1（一级方程式赛车）" },
@@ -122,7 +122,7 @@ export const lumenKey: ArgumentItem = {
 	key: "LumenKey",
 	name: "[Lumen] 搜索鉴权 X-Lumen-Key",
 	type: "string",
-	defaultValue: database.TV.Settings.LumenKey,
+	defaultValue: database.TVKit.Settings.LumenKey,
 	description: "可选，填写 Lumen 官方模块中 X-Lumen-Key 的值；留空时跳过 Lumen 影视搜索，不影响频道入口。",
 };
 

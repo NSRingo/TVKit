@@ -1,5 +1,5 @@
 export default {
-	TV: {
+	TVKit: {
 		Settings: {
 			ThirdParty: false,
 			isWorkaroundSSLPinning: true,

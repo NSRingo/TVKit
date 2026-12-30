@@ -4,6 +4,7 @@ import test from "node:test";
 import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
 import dev from "../arguments-builder.dev.config.ts";
 import full, { args, argsFull } from "../arguments-builder.full.config.ts";
+import { devPanels } from "../arguments-builder.PreferencePanes.config.ts";
 import release from "../arguments-builder.release.config.ts";
 import rewrite from "../arguments-builder.rewrite.config.ts";
 import database from "../src/function/database.mjs";
@@ -15,8 +16,8 @@ test("release stays compact while main and dev expose their respective database 
 	);
 	assert.deepEqual(release.args, args);
 	assert.deepEqual(full.args, argsFull);
-	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TV.Settings.Brands);
-	for (const [key, value] of Object.entries(database.TV.Settings.Locale)) {
+	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TVKit.Settings.Brands);
+	for (const [key, value] of Object.entries(database.TVKit.Settings.Locale)) {
 		if (!["MLB", "Netflix"].includes(key)) assert.equal(full.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
 		assert.equal(dev.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
 	}
@@ -25,7 +26,7 @@ test("release stays compact while main and dev expose their respective database 
 });
 
 test("Default remains AUTO and Brand options inherit the shared preset map", () => {
-	assert.equal(database.TV.Settings.Locale.Default, "AUTO");
+	assert.equal(database.TVKit.Settings.Locale.Default, "AUTO");
 	for (const config of [release, full, dev]) {
 		const locale = config.args.find(({ key }) => key === "Locale.Default");
 		assert.equal(locale.defaultValue, "AUTO");
@@ -56,7 +57,7 @@ test("only dev exposes the MLB and Netflix locale presets with en-US as their de
 			argsFull.some(({ key }) => key === `Locale.${brand}`),
 			false,
 		);
-		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TVKit.Settings").find(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`);
+		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings(dev.output.boxjsSettings.scope).find(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`);
 		assert.equal(setting.val, "en-US");
 		assert.equal(setting.type, "selects");
 		assert.equal(
@@ -85,7 +86,7 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 		settings.every(item => item.id.startsWith("@iRingo.TVKit.Settings.")),
 		true,
 	);
-	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TV.Settings.Brands);
+	assert.deepEqual(settings.find(item => item.id.endsWith(".Brands")).val, database.TVKit.Settings.Brands);
 	assert.equal(settings.find(item => item.id.endsWith(".Locale.F1")).val, "en-US");
 	assert.equal(
 		settings.some(item => item.id.includes("CountryCode")),
@@ -97,8 +98,12 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 	);
 });
 
-test("argument-only Storage stays out of dev BoxJs", () => {
-	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings("@iRingo.TVKit.Settings");
+test("dev BoxJs and PreferencePanes use TVKit storage and exclude argument-only Storage", () => {
+	const { scope } = dev.output.boxjsSettings;
+	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings(scope);
+	assert.equal(devPanels[0].scope, scope);
+	assert.deepEqual(JSON.parse(readFileSync(new URL("../template/boxjs.panel.dev.json", import.meta.url))).keys, ["@iRingo.TVKit.Settings", "@iRingo.TVKit.Caches"]);
+	assert.equal(devSettings.find(item => item.id.endsWith(".Brands")).id, "@iRingo.TVKit.Settings.Brands");
 	assert.equal(
 		devSettings.some(item => item.id.endsWith(".Storage")),
 		false,

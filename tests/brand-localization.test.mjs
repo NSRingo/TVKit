@@ -9,7 +9,7 @@ import { Request, RequestDev, Response, ResponseDev } from "./host.mjs";
 const fixture = JSON.parse(readFileSync(new URL("fixtures/brand-localization.json", import.meta.url)));
 const sports = JSON.parse(readFileSync(new URL("fixtures/us-f1-home.json", import.meta.url)));
 const f1Id = "tvs.sbd.241000";
-const settings = { ...database.TV.Settings, Brands: [f1Id, "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"] };
+const settings = { ...database.TVKit.Settings, Brands: [f1Id, "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen"] };
 const context = { pfm: "ipad", settings };
 const sportsTitles = {
 	"en-US": "Explore F1, MLS, and MLB",
@@ -22,7 +22,7 @@ const sportsTitles = {
 Console.logLevel = "OFF";
 
 test("build uses the resolved method locale without reapplying constructor or language settings", () => {
-	const options = { ...context, locale: "en-US", settings: { ...settings, Locale: { ...database.TV.Settings.Locale, Default: "zh-Hans-SG" } } };
+	const options = { ...context, locale: "en-US", settings: { ...settings, Locale: { ...database.TVKit.Settings.Locale, Default: "zh-Hans-SG" } } };
 	const tabs = [];
 	new InjectBrand({ ...options, locale: "zh-Hans" }).InjectUTSConfigurationTabs(tabs, options);
 	const expected = fixture.samples.find(({ locale }) => locale === options.locale);

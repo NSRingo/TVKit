@@ -119,20 +119,21 @@ test("dev preserves existing Lumen links in search and Watch Now responses", asy
 });
 
 test("Storage precedence merges nested settings and preserves database defaults", t => {
-	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { ThirdParty: false, Locale: { F1: "zh-Hant-TW" } } } }));
+	t.mock.method(Storage, "getItem", () => ({ TV: { Caches: { retired: true } }, TVKit: { Settings: { ThirdParty: false, Locale: { F1: "zh-Hant-TW" } }, Caches: { Storefront: "143470" } } }));
 	const original = JSON.stringify(database);
 	globalThis.$argument = qs.parse("ThirdParty=true&Locale.F1=zh-Hans-US&LogLevel=OFF");
-	const persistent = setENV("iRingo", "TV", database).Settings;
+	const { Settings: persistent, Caches } = setENV("iRingo", "TVKit", database);
+	assert.deepEqual(Caches, { Storefront: "143470" });
 	assert.equal(persistent.ThirdParty, false);
 	assert.equal(persistent.Storage, "PersistentStore");
 	assert.equal(persistent.Locale.F1, "zh-Hant-TW");
 	assert.equal(persistent.Locale.MLS, "INHERIT");
 	globalThis.$argument = qs.parse("Storage=Argument&ThirdParty=true&Locale.F1=zh-Hans-US&LogLevel=OFF");
-	const argument = setENV("iRingo", "TV", database).Settings;
+	const argument = setENV("iRingo", "TVKit", database).Settings;
 	assert.equal(argument.ThirdParty, true);
 	assert.equal(argument.Locale.F1, "zh-Hans-US");
 	globalThis.$argument = qs.parse("Storage=database&ThirdParty=true&Locale.F1=zh-Hans-US");
-	const defaults = setENV("iRingo", "TV", database).Settings;
+	const defaults = setENV("iRingo", "TVKit", database).Settings;
 	assert.equal(defaults.ThirdParty, false);
 	assert.equal(defaults.Storage, "PersistentStore");
 	assert.equal(defaults.Locale.F1, "en-US");
@@ -143,68 +144,68 @@ test("setENV resolves brand names into IDs without selecting ordinary navigation
 	t.mock.method(Storage, "getItem", () => ({}));
 	const original = JSON.stringify(database);
 	globalThis.$argument = qs.parse("Brands=AppleTV,F1,MLS,MLB,Lumen,Netflix,WatchNow,Sports,Store,Movies,TV,ChannelsAndApps,Library,Search&LogLevel=OFF");
-	const { Settings } = setENV("iRingo", "TV", database);
+	const { Settings } = setENV("iRingo", "TVKit", database);
 	assert.deepEqual(Settings.Brands, ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000", "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2", "tvs.sbd.lumen", "tvs.sbd.9000"]);
 	assert.equal(JSON.stringify(database), original);
 });
 
 test("stored brand names become request-local IDs while argument precedence remains intact", t => {
-	const stored = { TV: { Settings: { Brands: ["F1", "MLS"] } } };
+	const stored = { TVKit: { Settings: { Brands: ["F1", "MLS"] } } };
 	t.mock.method(Storage, "getItem", () => stored);
 	globalThis.$argument = qs.parse("Brands=MLB&LogLevel=OFF");
-	const persistent = setENV("iRingo", "TV", database).Settings;
+	const persistent = setENV("iRingo", "TVKit", database).Settings;
 	assert.deepEqual(persistent.Brands, ["tvs.sbd.241000", "tvs.sbd.7000"]);
 	globalThis.$argument = qs.parse("Storage=Argument&Brands=MLB&LogLevel=OFF");
-	const argument = setENV("iRingo", "TV", database).Settings;
+	const argument = setENV("iRingo", "TVKit", database).Settings;
 	assert.deepEqual(argument.Brands, ["edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"]);
-	assert.deepEqual(stored.TV.Settings.Brands, ["F1", "MLS"]);
+	assert.deepEqual(stored.TVKit.Settings.Brands, ["F1", "MLS"]);
 });
 
 test("retired Tabs settings do not select brands", t => {
-	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { Tabs: ["Originals", "MLS"], Brands: [] } } }));
+	t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { Tabs: ["Originals", "MLS"], Brands: [] } } }));
 	globalThis.$argument = qs.parse("Tabs=F1,Sports&LogLevel=OFF");
-	assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
+	assert.deepEqual(setENV("iRingo", "TVKit", database).Settings.Brands, []);
 });
 
 test("empty BoxJs and argument arrays disable brand injection with normal Storage precedence", t => {
 	for (const stored of [{ Brands: [] }, JSON.stringify({ Brands: [] })]) {
-		t.mock.method(Storage, "getItem", () => ({ TV: { Settings: stored } }));
+		t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: stored } }));
 		globalThis.$argument = qs.parse("Brands=F1&LogLevel=OFF");
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
+		assert.deepEqual(setENV("iRingo", "TVKit", database).Settings.Brands, []);
 		globalThis.$argument = qs.parse("Storage=Argument&Brands=F1&LogLevel=OFF");
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.241000"]);
+		assert.deepEqual(setENV("iRingo", "TVKit", database).Settings.Brands, ["tvs.sbd.241000"]);
 		globalThis.$argument = { Storage: "Argument", Brands: [], LogLevel: "OFF" };
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, []);
+		assert.deepEqual(setENV("iRingo", "TVKit", database).Settings.Brands, []);
 		globalThis.$argument = { Storage: "database", Brands: [], LogLevel: "OFF" };
-		assert.deepEqual(setENV("iRingo", "TV", database).Settings.Brands, ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000", "tvs.sbd.lumen"]);
+		assert.deepEqual(setENV("iRingo", "TVKit", database).Settings.Brands, ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000", "tvs.sbd.lumen"]);
 	}
 });
 
 test("successive settings do not leak to subsequent calls", t => {
 	t.mock.method(Storage, "getItem", () => ({}));
 	globalThis.$argument = qs.parse("Brands=MLB&Locale.F1=zh-Hans-US&LogLevel=OFF");
-	const first = setENV("iRingo", "TV", database).Settings;
+	const first = setENV("iRingo", "TVKit", database).Settings;
 	assert.deepEqual(first.Brands, ["edt.item.62327df1-6874-470e-98b2-a5bbeac509a2"]);
 	assert.equal(first.Locale.F1, "zh-Hans-US");
 	first.Locale.F1 = "yue-Hant-HK";
 	globalThis.$argument = qs.parse({ LogLevel: "OFF" });
-	const second = setENV("iRingo", "TV", database).Settings;
+	const second = setENV("iRingo", "TVKit", database).Settings;
 	assert.deepEqual(
 		second.Brands,
-		database.TV.Settings.Brands.flatMap(brand => database.TV.Configs.Brand[brand]),
+		database.TVKit.Settings.Brands.flatMap(brand => database.TVKit.Configs.Brand[brand]),
 	);
 	assert.equal(second.Locale.F1, "en-US");
 });
 
 test("LumenKey follows normal settings precedence", t => {
-	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { LumenKey: "stored-key" } } }));
+	t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { LumenKey: "stored-key" } } }));
 	const argument = new URLSearchParams({ LumenKey: "argument+key=", LogLevel: "OFF" });
 	globalThis.$argument = qs.parse(argument.toString());
-	assert.equal(setENV("iRingo", "TV", database).Settings.LumenKey, "stored-key");
+	assert.equal(setENV("iRingo", "TVKit", database).Settings.LumenKey, "stored-key");
 	argument.set("Storage", "Argument");
 	globalThis.$argument = qs.parse(argument.toString());
-	assert.equal(setENV("iRingo", "TV", database).Settings.LumenKey, "argument+key=");
+	assert.equal(setENV("iRingo", "TVKit", database).Settings.LumenKey, "argument+key=");
 	argument.set("Storage", "database");
 	globalThis.$argument = qs.parse(argument.toString());
-	assert.equal(setENV("iRingo", "TV", database).Settings.LumenKey, "");
+	assert.equal(setENV("iRingo", "TVKit", database).Settings.LumenKey, "");
 });

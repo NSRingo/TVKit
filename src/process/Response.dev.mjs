@@ -17,7 +17,7 @@ export async function Response($request, $response) {
 	/**
 	 * @type {{Settings: import('../types').Settings}}
 	 */
-	const { Settings } = setENV("iRingo", "TV", database);
+	const { Settings } = setENV("iRingo", "TVKit", database);
 	Console.logLevel = Settings.LogLevel;
 	// 创建空数据
 	let body = {};

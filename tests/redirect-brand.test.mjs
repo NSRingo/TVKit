@@ -5,7 +5,7 @@ import database from "../src/function/database.mjs";
 
 test("RedirectBrand returns a new URL with the selected locale, region and storefront", () => {
 	const input = new URL("https://uts-api.itunes.apple.com/uts/v3/canvases/Channels/tvs.sbd.241000?locale=zh-Hant&sf=143470&sfh=143470-18,33&region=TW&country=TW&foo=bar");
-	const Settings = { ...database.TV.Settings, Locale: { ...database.TV.Settings.Locale, F1: "zh-Hans-US" } };
+	const Settings = { ...database.TVKit.Settings, Locale: { ...database.TVKit.Settings.Locale, F1: "zh-Hans-US" } };
 	const headers = { "X-Apple-I-Locale": "zh-Hant_TW" };
 	const actual = RedirectBrand.SetLocale(input, Settings, "F1", database.Default.Configs, headers);
 	assert.notEqual(actual, input);
@@ -26,7 +26,7 @@ test("RedirectBrand handles AUTO, INHERIT and unknown presets without early exit
 		["INHERIT", "zh-Hant"],
 		["unknown", "ja-JP"],
 	]) {
-		const Settings = { ...database.TV.Settings, Locale: { ...database.TV.Settings.Locale, Default: "zh-Hant-TW", F1: Preset } };
+		const Settings = { ...database.TVKit.Settings, Locale: { ...database.TVKit.Settings.Locale, Default: "zh-Hant-TW", F1: Preset } };
 		const headers = { "x-apple-i-locale": "ja_JP" };
 		const actual = RedirectBrand.SetLocale(input, Settings, "F1", database.Default.Configs, headers);
 		assert.notEqual(actual, input);

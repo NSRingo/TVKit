@@ -24,7 +24,7 @@ export default function setENV(name, platforms, database) {
 	}
 	if (!Array.isArray(Settings?.Brands)) _.set(Settings, "Brands", Settings?.Brands ? [Settings.Brands.toString()] : []);
 	Settings.Brands = Settings.Brands.flatMap(brand => Configs.Brand[brand] ?? []);
-	Console.info(`typeof Settings: ${typeof Settings}`, `Settings: ${JSON.stringify(Settings, null, 2)}`);
+	Console.info(`Settings: ${Object.keys(Settings).join(", ")}`);
 	/***************** Caches *****************/
 	//Console.debug(`typeof Caches: ${typeof Caches}`, `Caches: ${JSON.stringify(Caches)}`);
 	/***************** Configs *****************/

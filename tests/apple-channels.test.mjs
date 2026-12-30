@@ -10,7 +10,7 @@ const fixtures = JSON.parse(readFileSync(new URL("fixtures/apple-search-landing.
 const tabFixtures = JSON.parse(readFileSync(new URL("fixtures/us-tabs.json", import.meta.url)));
 const channelFixtures = JSON.parse(readFileSync(new URL("fixtures/channel-responses.json", import.meta.url)));
 const appleIds = ["tvs.sbd.4000", "tvs.sbd.241000", "tvs.sbd.7000"];
-const context = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: [...appleIds, "tvs.sbd.lumen"] } };
+const context = { pfm: "ipad", settings: { ...database.TVKit.Settings, Brands: [...appleIds, "tvs.sbd.lumen"] } };
 Console.logLevel = "OFF";
 
 test("Apple root tabs use supplied settings and preserve existing entries", () => {
@@ -31,7 +31,7 @@ test("Apple root tabs use supplied settings and preserve existing entries", () =
 });
 
 test("selected Apple TV uses the native Originals tab and complete Search Landing brand on iPad", () => {
-	const options = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: ["tvs.sbd.4000"] } };
+	const options = { pfm: "ipad", settings: { ...database.TVKit.Settings, Brands: ["tvs.sbd.4000"] } };
 	const injector = new InjectBrand(options);
 	const tabs = [];
 	injector.InjectUTSConfigurationTabs(tabs, options);
@@ -81,7 +81,7 @@ test("unselected Apple TV is preserved when present and not supplemented in Home
 });
 
 test("iPad Home injection uses built-in order for shuffled selected Apple brands", () => {
-	const options = { pfm: "ipad", settings: { ...database.TV.Settings, Brands: ["tvs.sbd.7000", "tvs.sbd.4000", "tvs.sbd.241000"] } };
+	const options = { pfm: "ipad", settings: { ...database.TVKit.Settings, Brands: ["tvs.sbd.7000", "tvs.sbd.4000", "tvs.sbd.241000"] } };
 	const body = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } };
 	const injector = new InjectBrand(options);
 	injector.InjectWatchNowLockup(body, options);
@@ -219,7 +219,7 @@ test("channel insertion preserves the supplied URL without adding or replacing p
 			}
 			const brand = { ...fixtures.samples[0].body.data.channels[appleIds[1]], url };
 			const body = { data: { canvas: { shelves: [shelf] }, channels: { [appleIds[1]]: brand } } };
-			const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"] };
+			const settings = { ...database.TVKit.Settings, Brands: ["tvs.sbd.241000"] };
 			const options = { ...context, settings };
 			const injector = new InjectBrand(options);
 			switch (rootId) {
@@ -287,7 +287,7 @@ test("placement separates Apple sports cards, third-party moretv, and existing p
 });
 
 test("Apple selection controls supplementation without rewriting link regions", () => {
-	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TV.Settings.Locale, F1: "ja-JP" } };
+	const settings = { ...database.TVKit.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TVKit.Settings.Locale, F1: "ja-JP" } };
 	const body = structuredClone(fixtures.samples[1].body);
 	new InjectBrand({ settings }).InjectSearchLanding(body, { ...context, settings });
 	assert.deepEqual(
@@ -302,7 +302,7 @@ test("Apple selection controls supplementation without rewriting link regions", 
 test("one injector fixes brand selection at construction while isolating images across responses", () => {
 	const injector = new InjectBrand({ settings: { ...context.settings, Brands: ["tvs.sbd.241000"] } });
 	const first = { data: { canvas: { shelves: [{ displayType: "brandLockup", items: [] }] } } };
-	const settings = { ...database.TV.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TV.Settings.Locale, F1: "ja-JP" } };
+	const settings = { ...database.TVKit.Settings, Brands: ["tvs.sbd.241000"], Locale: { ...database.TVKit.Settings.Locale, F1: "ja-JP" } };
 	injector.InjectWatchNowLockup(first, { ...context, settings });
 	first.data.canvas.shelves[0].items[0].images.shelfItemImage.width = 1;
 	first.data.channels[appleIds[1]].images.logoGlyph.width = 1;

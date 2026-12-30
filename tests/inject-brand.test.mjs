@@ -617,7 +617,7 @@ test("argument credentials are trimmed, encoded values survive parsing, and rema
 
 test("Lumen search uses the key from persistent settings", async t => {
 	const requests = backend(t);
-	t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { LumenKey: "stored-key" } } }));
+	t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { LumenKey: "stored-key" } } }));
 	await ResponseDev({ url: "https://uts-api.itunes.apple.com/uts/v3/search?searchTerm=Lumen", headers: {}, $argument: "LogLevel=OFF" }, { headers: { "Content-Type": "application/json" }, body: "{}" });
 	assert.equal(requests[0].options.headers["X-Lumen-Key"], "stored-key");
 });

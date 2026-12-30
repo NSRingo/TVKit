@@ -27,9 +27,16 @@ for (const [variant, response] of [
 	["dev", ResponseDev],
 	["release", Response],
 ]) {
+	test(`${variant}: 持久化品牌选择只读取 TVKit，优先于模块参数`, async t => {
+		t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { Brands: ["Netflix"] } }, TVKit: { Settings: { Brands: ["Yangshipin"] } } }));
+		const result = await replay(response, "canvases/Roots/tahoma_watchnow", home, "F1");
+		assert.equal(result.data.canvas.shelves[0].sections[0].items[0].id, id);
+		assert.deepEqual(Object.keys(result.data.channels), [id]);
+	});
+
 	test(`${variant}: 内置央视频只由 TV 的 Brands 控制，不读取直播订阅`, async t => {
 		const fetch = t.mock.method(globalThis, "fetch", () => assert.fail("不应请求订阅"));
-		t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { LiveSources: "https://example.org/feed.json", Brands: ["Yangshipin"] } } }));
+		t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { LiveSources: "https://example.org/feed.json" } } }));
 		const path = "canvases/Roots/tahoma_watchnow";
 		assert.deepEqual(await replay(response, path, home, "[]"), home);
 		const enabled = await replay(response, path, home, "Yangshipin");

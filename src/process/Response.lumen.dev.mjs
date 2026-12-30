@@ -21,7 +21,7 @@ export async function Response($request, $response) {
 	// 解析格式
 	const FORMAT = ($response.headers?.["Content-Type"] ?? $response.headers?.["content-type"])?.split(";")?.[0];
 	Console.info(`FORMAT: ${FORMAT}`);
-	const { Settings } = setENV("iRingo", "TV", database);
+	const { Settings } = setENV("iRingo", "TVKit", database);
 	Console.logLevel = Settings.LogLevel;
 	Settings.Brands = Settings.Brands.filter(id => id === "tvs.sbd.lumen");
 	if (!Settings.Brands.length) return $response;

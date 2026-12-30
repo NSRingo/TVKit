@@ -11,7 +11,7 @@ const epic = JSON.parse(readFileSync(new URL("fixtures/us-sports-nav.json", impo
 const official = fixture.body.data.canvas.shelves[0];
 const ids = official.items.map(({ id }) => id);
 const anchorId = "uts.col.home-popular-movies";
-const options = { pfm: "iphone", settings: { ...database.TV.Settings, Brands: ids } };
+const options = { pfm: "iphone", settings: { ...database.TVKit.Settings, Brands: ids } };
 Console.logLevel = "OFF";
 
 test("sports brick preserves existing row, cards, unknown entries and brand state by reference", () => {
@@ -61,7 +61,7 @@ test("sports switches control supplementation without removing original cards", 
 	const shelves = [structuredClone(official)];
 	const before = structuredClone(shelves);
 	const channels = {};
-	new InjectBrand({ settings: { Brands: [] } }).InjectSports(shelves, channels, { ...options, settings: { ...database.TV.Settings, Brands: [] } });
+	new InjectBrand({ settings: { Brands: [] } }).InjectSports(shelves, channels, { ...options, settings: { ...database.TVKit.Settings, Brands: [] } });
 	assert.deepEqual(shelves, before);
 	assert.deepEqual(channels, {});
 	const missing = [{ id: anchorId, items: [] }];

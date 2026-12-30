@@ -87,7 +87,7 @@ for (const [variant, processRequest] of [
 	});
 
 	test(`${variant}: persistent nested Locale settings retain normal storage precedence`, async t => {
-		t.mock.method(Storage, "getItem", () => ({ TV: { Settings: { Locale: { Default: "AUTO" } } } }));
+		t.mock.method(Storage, "getItem", () => ({ TVKit: { Settings: { Locale: { Default: "AUTO" } } } }));
 		const { $request } = await processRequest({ url: "https://uts-api.itunes.apple.com/uts/v3/user/settings?locale=ja-JP", headers: {}, $argument: "Locale.Default=en-US&LogLevel=OFF" });
 		assert.equal(new URL($request.url).searchParams.get("locale"), "ja-JP");
 	});
