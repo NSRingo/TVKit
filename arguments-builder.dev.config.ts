@@ -15,6 +15,7 @@ const devBrands: ArgumentItem = {
 		{ key: "MLB", label: "MLB（Friday Night Baseball）" },
 		{ key: "Lumen", label: "Lumen" },
 		{ key: "Netflix", label: "Netflix" },
+		{ key: "Yangshipin", label: "央视频" },
 	],
 	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
 };

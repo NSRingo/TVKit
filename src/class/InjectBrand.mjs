@@ -574,6 +574,26 @@ export default class InjectBrand {
 					canBeHiddenFromNavigation: true,
 				},
 			},
+			{
+				brandType: "Channel",
+				id: "tvs.sbd.yangshipin",
+				name: "央视频",
+				url: "https://tv.apple.com/us/channel/yangshipin/{id}?ctx_brand={id}",
+				hexColor: "#E82133",
+				images: {
+					appIcon: { width: 512, height: 512, url: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/9e/5c/9b9e5c29-ca7b-0dda-6168-605b83c4d797/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/512x512bb.jpg", supportsLayeredImage: false },
+					tvOSAppIcon: { width: 1280, height: 768, url: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/9e/5c/9b9e5c29-ca7b-0dda-6168-605b83c4d797/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/1280x768sr.jpg", supportsLayeredImage: false },
+					shelfImage: { width: 1280, height: 768, url: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/9e/5c/9b9e5c29-ca7b-0dda-6168-605b83c4d797/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/1280x768sr.jpg", supportsLayeredImage: false },
+					shelfItemImage: { width: 1000, height: 1500, url: "https://is1-ssl.mzstatic.com/image/thumb/Purple221/v4/9b/9e/5c/9b9e5c29-ca7b-0dda-6168-605b83c4d797/AppIcon-0-0-1x_U007emarketing-0-8-0-sRGB-85-220.png/1000x1500sr.jpg", supportsLayeredImage: false },
+				},
+				tab: {
+					type: "Brand",
+					destinationType: "Target",
+					canBeHiddenFromNavigation: true,
+					hexColor: "#E82133",
+					images: { defaultImage: { embeddedData: "PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCAzMiAyNCI+PHJlY3QgeD0iMS41IiB5PSIxLjUiIHdpZHRoPSIyOSIgaGVpZ2h0PSIyMSIgcng9IjUiIGZpbGw9Im5vbmUiIHN0cm9rZT0iYmxhY2siIHN0cm9rZS13aWR0aD0iMi41Ii8+PHBhdGggZD0iTTEzIDYuNSAyMiAxMmwtOSA1LjV6Ii8+PC9zdmc+", format: "embeddedSvg", weight: "regular" } },
+				},
+			},
 		],
 		epicShowcase: {
 			cachingPolicy: {
@@ -975,7 +995,7 @@ export default class InjectBrand {
 	InjectSearchLanding(body, options) {
 		let { state: shelf } = this.#FindShelves(body.data?.canvas?.shelves ?? [], ({ displayType, isGrid }) => displayType === "brick" && isGrid);
 		const configs = [];
-		for (const config of this.#Config.brands) {
+		for (const config of this.#Config.brands.filter(({ id }) => id !== "tvs.sbd.yangshipin")) {
 			switch (config.brandType) {
 				case "Channel":
 				case "App":

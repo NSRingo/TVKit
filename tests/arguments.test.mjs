@@ -105,10 +105,10 @@ test("argument-only Storage stays out of dev BoxJs", () => {
 	);
 });
 
-test("dev offers MLB and Netflix while main omits them and both retire Tabs", () => {
+test("dev offers MLB, Netflix and Yangshipin while main omits them and both retire Tabs", () => {
 	assert.deepEqual(
 		dev.args.find(({ key }) => key === "Brands").options.map(({ key }) => key),
-		["AppleTV", "F1", "MLS", "MLB", "Lumen", "Netflix"],
+		["AppleTV", "F1", "MLS", "MLB", "Lumen", "Netflix", "Yangshipin"],
 	);
 	assert.deepEqual(
 		argsFull.find(({ key }) => key === "Brands").options.map(({ key }) => key),

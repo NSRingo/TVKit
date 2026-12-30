@@ -12,7 +12,7 @@
 | --- | --- |
 | `ThirdParty` | 启用受支持的第三方 App 关联功能。 |
 | `isWorkaroundSSLPinning` | 配合 DualSubs 使用双语字幕。 |
-| `Brands` | F1、MLS、Lumen 默认启用；dev 另可启用 MLB 和 Netflix，均默认关闭。 |
+| `Brands` | Apple TV、F1、MLS、Lumen 默认启用。dev 另可启用 MLB、Netflix 和央视频，均默认关闭。 |
 | `Locale.Default` | 非品牌及无法识别品牌请求的语言与地区，默认 `AUTO`，保留原请求。 |
 | `Locale.AppleTV`、`Locale.F1`、`Locale.MLS` | 按品牌选择语言与地区预设；`INHERIT` 跟随 Default，`AUTO` 保留原请求。 |
 | `Locale.MLB`、`Locale.Netflix` | dev 版对应品牌的语言与地区预设，默认 `en-US`。 |
@@ -22,7 +22,9 @@
 
 `Brands` 控制额外的品牌入口和卡片，取消选择会停止添加对应品牌，原有内容仍保留。`Brands=[]` 或在偏好面板、BoxJs 中全部取消选择，可关闭全部额外品牌。旧 `Tabs` 设置已停用，请使用 `Brands`。
 
-MLB 和 Netflix 仅作为 dev 版可选品牌，默认不启用；main 不提供它们的参数。Netflix 入口面向 iPhone、iPad 和 Apple TV。每个语言与地区预设由同一设置项控制，例如 `zh-Hans-SG` 表示简体中文与新加坡地区，`zh-Hans-US` 表示简体中文与美国地区。有效预设还会同步已有的 `X-Apple-I-Locale` 语言请求头；`AUTO` 保留原请求及其请求头。
+在 dev 版的 `Brands` 中勾选「央视频」或将 `Yangshipin` 追加到现有品牌列表，即可在首页和侧边栏添加入口。直播台和播放地址需在 [apple.TVKit 开发版脚本](https://github.com/NSRingo/apple.TVKit/tree/dev#自定义直播)中配置 `LiveSources`。TV 不读取订阅，也不提供直播源。
+
+Netflix 入口面向 iPhone、iPad 和 Apple TV。每个语言与地区预设由同一设置项控制，例如 `zh-Hans-SG` 表示简体中文与新加坡地区，`zh-Hans-US` 表示简体中文与美国地区。有效预设还会同步已有的 `X-Apple-I-Locale` 语言请求头；`AUTO` 保留原请求及其请求头。
 
 旧标量 `Locale` 和全部分类 `CountryCode.*` 设置已停用，不执行迁移或兼容读取。Lumen 没有独立 Locale 设置，使用 `Locale.Default`。
 

@@ -15,6 +15,7 @@ export default {
 				MLB: "edt.item.62327df1-6874-470e-98b2-a5bbeac509a2",
 				Lumen: "tvs.sbd.lumen",
 				Netflix: "tvs.sbd.9000",
+				Yangshipin: "tvs.sbd.yangshipin",
 			},
 		},
 	},

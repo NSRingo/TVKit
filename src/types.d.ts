@@ -186,10 +186,11 @@ export interface Settings {
      * - `'MLB'` - MLB（Friday Night Baseball）
      * - `'Lumen'` - Lumen
      * - `'Netflix'` - Netflix
+     * - `'Yangshipin'` - 央视频
      *
      * @defaultValue ["AppleTV","F1","MLS","Lumen"]
      */
-    Brands?: ('AppleTV' | 'F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix')[];
+    Brands?: ('AppleTV' | 'F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix' | 'Yangshipin')[];
     /**
      * [Lumen] 搜索鉴权 X-Lumen-Key
      *
