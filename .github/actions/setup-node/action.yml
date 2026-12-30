@@ -20,3 +20,9 @@ runs:
       env:
         NODE_AUTH_TOKEN: ${{ inputs.package-token }}
         PUPPETEER_SKIP_DOWNLOAD: "true"
+    # 现有订阅模板和脚本横幅直接读取 package.json 的版本。
+    # Subscription templates and bundle banners read the package version directly.
+    - name: Set build version
+      if: env.BUILD_VERSION != ''
+      run: npm pkg set version="$BUILD_VERSION"
+      shell: bash

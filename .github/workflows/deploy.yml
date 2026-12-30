@@ -9,6 +9,10 @@ permissions:
   actions: read
   contents: read
 
+concurrency:
+  group: tv-dev
+  cancel-in-progress: true
+
 jobs:
   debug:
     uses: ./.github/workflows/dev.yml
@@ -19,8 +23,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-        with:
-          ref: dev
       - name: Install Node Dependencies
         uses: ./.github/actions/setup-node
         with:
@@ -38,8 +40,6 @@ jobs:
     steps:
       - name: Checkout Repository
         uses: actions/checkout@v7
-        with:
-          ref: dev
       - name: Install Node Dependencies
         uses: ./.github/actions/setup-node
         with:
