@@ -1,4 +1,6 @@
-#  iRingo: 📺 TV
+#  iRingo: 📺 TVKit
+
+开发版 Loon 订阅已改用 [iRingo.TVKit.dev.lpx](https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/iRingo.TVKit.dev.lpx)。原 `.dev.plugin` 用户请重新订阅。
 
 全面自定义「TV app」功能。安装与使用说明见 [ iRingo 文档](https://NSRingo.github.io/guide/apple-tv)。
 

@@ -12,5 +12,5 @@ export default [
 		},
 		plugins: [nodeResolve()],
 	})),
-	{ input: "config", output: { file: "./dist/config.dev.bundle.js", format: "es" }, plugins: [configAsset(".dev")] },
+	{ input: "config", output: { file: "./dist/config.dev.bundle.js", format: "es" }, plugins: [configAsset()] },
 ];

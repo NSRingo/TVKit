@@ -62,11 +62,16 @@ jobs:
       - name: Publish scripts, configuration and subscriptions together
         env:
           GH_TOKEN: ${{ secrets.GIST_TOKEN }}
+          GIST: fa7b08c6994b555b82b6d22df89f8a31
         run: |
+          gh api "gists/$GIST" --jq '.files | keys' > current.json
           node --input-type=module <<'JS'
-          import { readFile, writeFile } from "node:fs/promises";
-          const names = ["request.dev.bundle.js", "response.dev.bundle.js", "response.lumen.dev.bundle.js", "iRingo.TVKit.dev.boxjs.json", "iRingo.TVKit.dev.PreferencePanes.json", "config.dev.bundle.js", "iRingo.TVKit.dev.sgmodule", "iRingo.TVKit.dev.plugin", "iRingo.TVKit.dev.snippet", "iRingo.TVKit.dev.stoverride", "iRingo.TVKit.dev.srmodule", "iRingo.TVKit.dev.yaml"];
-          const files = Object.fromEntries(await Promise.all(names.map(async name => [name, { content: await readFile(`dist/${name}`, "utf8") }])));
-          await writeFile("gist-update.json", JSON.stringify({ description: " iRingo: 📺 TV app β", files }));
+          import { readdirSync, readFileSync, writeFileSync } from "node:fs";
+          const files = Object.fromEntries(readdirSync("dist").map(name => [name, { content: readFileSync(`dist/${name}`, "utf8") }]));
+          const current = JSON.parse(readFileSync("current.json", "utf8"));
+          for (const name of ["iRingo.TVKit.dev.plugin", "iRingo.TVKit.dev.PreferencePanes.json", "iRingo.TVKit.dev.boxjs.json"]) {
+            if (current.includes(name)) files[name] = null;
+          }
+          writeFileSync("gist-update.json", JSON.stringify({ description: " iRingo: 📺 TVKit β", files }));
           JS
-          gh api --method PATCH gists/fa7b08c6994b555b82b6d22df89f8a31 --input gist-update.json --silent
+          gh api --method PATCH "gists/$GIST" --input gist-update.json --silent

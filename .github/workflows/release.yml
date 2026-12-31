@@ -28,5 +28,4 @@ jobs:
           token: ${{ secrets.GITHUB_TOKEN }}
           files: |
             dist/*
-            template/boxjs.settings.json
           make_latest: "true"

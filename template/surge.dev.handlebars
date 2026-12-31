@@ -6,7 +6,7 @@
 #!icon = {{@package 'icon'}}
 #!category = {{@package 'organizationName'}}
 #!date = {{now "yyyy-MM-dd HH:mm:ss"}}
-#!version = dev
+#!version = {{version}}
 #!arguments = {{{arguments}}}
 #!arguments-desc = {{{argumentsDesc}}}
 
@@ -18,7 +18,7 @@ DOMAIN,known-issues.apple.com,REJECT-DROP
 ^https?:\/\/play-edge-cdn\.itunes\.apple\.com https://play-edge.itunes.apple.com header
 
 [Map Local]
-^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$ data-type=file data="https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/iRingo.TVKit.dev.PreferencePanes.json" status-code=200 header="Content-Type:application/json; charset=utf-8|Cache-Control:no-store|X-PreferencePanes-Version:{{version}}"
+^https:\/\/nsringo\.github\.io\/api\/TVKit(?:\?.*)?$ data-type=file data="https://gist.githubusercontent.com/VirgilClyne/fa7b08c6994b555b82b6d22df89f8a31/raw/iRingo.TVKit.PreferencePanes.json" status-code=200 header="Content-Type:application/json; charset=utf-8|Cache-Control:no-store|X-PreferencePanes-Version:{{version}}"
 
 [Script]
 PreferencePanes.API = type=http-request, pattern=^https:\/\/nsringo\.github\.io\/api\/(?:get|set|delete)(?:\?.*)?$, requires-body=1, max-size=65536, script-path=https://github.com/NSNanoCat/PreferencePanes/releases/latest/download/api.js

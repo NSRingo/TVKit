@@ -1,36 +1,6 @@
-import { type ArgumentItem, defineConfig } from "@nsnanocat/arguments-builder";
+import type { ArgumentItem } from "@nsnanocat/arguments-builder";
 import RedirectBrand from "./src/class/RedirectBrand.mjs";
 import database from "./src/function/database.mjs";
-
-export const output = {
-	surge: {
-		path: "./dist/iRingo.TVKit.sgmodule",
-		transformEgern: {
-			path: "./dist/iRingo.TVKit.yaml",
-		},
-	},
-	loon: {
-		path: "./dist/iRingo.TVKit.plugin",
-	},
-	customItems: [
-		{
-			path: "./dist/iRingo.TVKit.snippet",
-			template: "./template/quantumultx.handlebars",
-		},
-		{
-			path: "./dist/iRingo.TVKit.stoverride",
-			template: "./template/stash.handlebars",
-		},
-		{
-			path: "./dist/iRingo.TVKit.srmodule",
-			template: "./template/shadowrocket.handlebars",
-		},
-	],
-	boxjs: {
-		path: "./template/boxjs.settings.json",
-		scope: "@iRingo.TVKit.Settings",
-	},
-};
 
 export const publicArgs: ArgumentItem[] = [
 	{
@@ -145,7 +115,14 @@ export const lumenKey: ArgumentItem = {
 export const args: ArgumentItem[] = [...publicArgs, locales[0], lumenKey, storage, logLevel];
 export const argsFull: ArgumentItem[] = [...publicArgs, ...locales.filter(({ key }) => !["Locale.MLB", "Locale.Netflix"].includes(key)), brands, lumenKey, storage, logLevel];
 
-export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args: [
-	...argsFull.map((arg): ArgumentItem => arg === brands ? { ...arg, exclude: ["dts"] } : arg),
-	...[devBrands, ...locales.filter(locale => !argsFull.includes(locale))].map((arg): ArgumentItem => ({ ...arg, exclude: ["surge", "loon", "boxjs", "preferences"] })),
-] });
+export const endpoint: ArgumentItem = {
+	key: "endpoint",
+	name: "[重写] 服务端点",
+	defaultValue: "tvkit-crv.pages.dev",
+	type: "string",
+	options: [
+		{ key: "tvkit-crv.pages.dev", label: "首选；直连；无需代理" },
+		{ key: "dev.tvkit-crv.pages.dev", label: "开发版" },
+		{ key: "tvkit.nanocat.cloud", label: "Worker 版；需要代理" },
+	],
+};

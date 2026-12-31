@@ -6,7 +6,9 @@ import vm from "node:vm";
 const suffix = process.env.SETTINGS_CHANNEL === "dev" ? ".dev" : "";
 
 test("module settings retain both proxy response protocols and bodyless HEAD detection", async () => {
-	const expected = JSON.parse(await readFile(`dist/iRingo.TVKit${suffix}.PreferencePanes.json`, "utf8"));
+	const expected = JSON.parse(await readFile("dist/iRingo.TVKit.PreferencePanes.json", "utf8"));
+	assert.equal(expected.id, "iRingo.TVKit");
+	assert.equal(expected.name, " iRingo: 📺 TVKit");
 	const { version } = JSON.parse(await readFile("package.json", "utf8"));
 	assert.equal(expected.settings.some(field => field.id.endsWith(".Storage")), false);
 	const source = await readFile(`dist/config${suffix}.bundle.js`, "utf8");
