@@ -4,7 +4,6 @@ import test from "node:test";
 import { ArgumentsBuilder } from "@nsnanocat/arguments-builder";
 import dev from "../arguments-builder.dev.config.ts";
 import full, { args, argsFull } from "../arguments-builder.full.config.ts";
-import { devPanels } from "../arguments-builder.PreferencePanes.config.ts";
 import release from "../arguments-builder.release.config.ts";
 import rewrite from "../arguments-builder.rewrite.config.ts";
 import database from "../src/function/database.mjs";
@@ -14,8 +13,10 @@ test("release stays compact while main and dev expose their respective database 
 		args.map(arg => arg.key),
 		["ThirdParty", "isWorkaroundSSLPinning", "Locale.Default", "LumenKey", "Storage", "LogLevel"],
 	);
-	assert.deepEqual(release.args, args);
-	assert.deepEqual(full.args, argsFull);
+	assert.deepEqual(release.args.filter(arg => !arg.exclude?.includes("surge")), args);
+	const pane = new ArgumentsBuilder(release).buildPreferencePane(release.output.preferencePanes[0]);
+	assert.deepEqual(pane.settings, new ArgumentsBuilder(full).buildBoxJsSettings(full.output.boxjs.scope));
+	assert.equal(pane.settings.length, 9);
 	for (const argumentsList of [full.args, dev.args]) assert.deepEqual(argumentsList.find(arg => arg.key === "Brands").defaultValue, database.TVKit.Settings.Brands);
 	for (const [key, value] of Object.entries(database.TVKit.Settings.Locale)) {
 		if (!["MLB", "Netflix"].includes(key)) assert.equal(full.args.find(arg => arg.key === `Locale.${key}`).defaultValue, value);
@@ -57,7 +58,7 @@ test("only dev exposes the MLB and Netflix locale presets with en-US as their de
 			argsFull.some(({ key }) => key === `Locale.${brand}`),
 			false,
 		);
-		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings(dev.output.boxjsSettings.scope).find(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`);
+		const setting = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings(dev.output.boxjs.scope).find(({ id }) => id === `@iRingo.TVKit.Settings.Locale.${brand}`);
 		assert.equal(setting.val, "en-US");
 		assert.equal(setting.type, "selects");
 		assert.equal(
@@ -99,9 +100,9 @@ test("main BoxJs keys and defaults are generated from the main parameter set", (
 });
 
 test("dev BoxJs and PreferencePanes use TVKit storage and exclude argument-only Storage", () => {
-	const { scope } = dev.output.boxjsSettings;
+	const { scope } = dev.output.boxjs;
 	const devSettings = new ArgumentsBuilder({ args: dev.args }).buildBoxJsSettings(scope);
-	assert.equal(devPanels[0].scope, scope);
+	assert.equal(dev.output.preferencePanes[0].scope, scope);
 	assert.deepEqual(JSON.parse(readFileSync(new URL("../template/boxjs.panel.dev.json", import.meta.url))).keys, ["@iRingo.TVKit.Settings", "@iRingo.TVKit.Caches"]);
 	assert.equal(devSettings.find(item => item.id.endsWith(".Brands")).id, "@iRingo.TVKit.Settings.Brands");
 	assert.equal(

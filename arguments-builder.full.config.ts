@@ -6,7 +6,6 @@ export const output = {
 	surge: {
 		path: "./dist/iRingo.TVKit.sgmodule",
 		transformEgern: {
-			enable: true,
 			path: "./dist/iRingo.TVKit.yaml",
 		},
 	},
@@ -27,8 +26,7 @@ export const output = {
 			template: "./template/shadowrocket.handlebars",
 		},
 	],
-	dts: { isExported: true, path: "./src/types.d.ts" },
-	boxjsSettings: {
+	boxjs: {
 		path: "./template/boxjs.settings.json",
 		scope: "@iRingo.TVKit.Settings",
 	},
@@ -72,7 +70,7 @@ export const storage: ArgumentItem = {
 	name: "[储存] 配置类型",
 	defaultValue: database.Default.Settings.Storage,
 	type: "string",
-	exclude: ["boxjs"],
+	exclude: ["boxjs", "preferences"],
 	options: [
 		{ key: "Argument", label: "优先使用 $argument，其次使用 PersistentStore (BoxJs)，最后使用 database.mjs 的默认配置" },
 		{ key: "PersistentStore", label: "优先使用 PersistentStore (BoxJS)，其次使用 $argument，最后使用 database.mjs 的默认配置" },
@@ -118,6 +116,24 @@ const brands: ArgumentItem = {
 	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
 };
 
+export const devBrands: ArgumentItem = {
+	key: "Brands",
+	name: "启用的品牌",
+	type: "array",
+	boxJsType: "checkboxes",
+	defaultValue: database.TVKit.Settings.Brands,
+	options: [
+		{ key: "AppleTV", label: "Apple TV" },
+		{ key: "F1", label: "F1（一级方程式赛车）" },
+		{ key: "MLS", label: "MLS（Major League Soccer）" },
+		{ key: "MLB", label: "MLB（Friday Night Baseball）" },
+		{ key: "Lumen", label: "Lumen" },
+		{ key: "Netflix", label: "Netflix" },
+		{ key: "Yangshipin", label: "央视频" },
+	],
+	description: "选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。",
+};
+
 export const lumenKey: ArgumentItem = {
 	key: "LumenKey",
 	name: "[Lumen] 搜索鉴权 X-Lumen-Key",
@@ -129,4 +145,7 @@ export const lumenKey: ArgumentItem = {
 export const args: ArgumentItem[] = [...publicArgs, locales[0], lumenKey, storage, logLevel];
 export const argsFull: ArgumentItem[] = [...publicArgs, ...locales.filter(({ key }) => !["Locale.MLB", "Locale.Netflix"].includes(key)), brands, lumenKey, storage, logLevel];
 
-export default defineConfig({ output, args: argsFull });
+export default defineConfig({ output: { boxjs: output.boxjs, dts: { isExported: true, path: "./src/types.d.ts" } }, args: [
+	...argsFull.map((arg): ArgumentItem => arg === brands ? { ...arg, exclude: ["dts"] } : arg),
+	...[devBrands, ...locales.filter(locale => !argsFull.includes(locale))].map((arg): ArgumentItem => ({ ...arg, exclude: ["surge", "loon", "boxjs", "preferences"] })),
+] });

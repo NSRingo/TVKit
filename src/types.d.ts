@@ -173,25 +173,6 @@ export interface Settings {
         Netflix?: 'INHERIT' | 'AUTO' | 'zh-Hans-CN' | 'zh-Hans-SG' | 'zh-Hans-US' | 'zh-Hant-TW' | 'yue-Hant-HK' | 'en-US' | 'en-GB' | 'en-AU' | 'en-CA' | 'en-IE' | 'ja-JP' | 'ko-KR';
 };
     /**
-     * 启用的品牌
-     *
-     * 选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。
-     *
-     * @remarks
-     *
-     * Possible values:
-     * - `'AppleTV'` - Apple TV
-     * - `'F1'` - F1（一级方程式赛车）
-     * - `'MLS'` - MLS（Major League Soccer）
-     * - `'MLB'` - MLB（Friday Night Baseball）
-     * - `'Lumen'` - Lumen
-     * - `'Netflix'` - Netflix
-     * - `'Yangshipin'` - 央视频
-     *
-     * @defaultValue ["AppleTV","F1","MLS","Lumen"]
-     */
-    Brands?: ('AppleTV' | 'F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix' | 'Yangshipin')[];
-    /**
      * [Lumen] 搜索鉴权 X-Lumen-Key
      *
      * 可选，填写 Lumen 官方模块中 X-Lumen-Key 的值；留空时跳过 Lumen 影视搜索，不影响频道入口。
@@ -232,4 +213,23 @@ export interface Settings {
      * @defaultValue "WARN"
      */
     LogLevel?: 'OFF' | 'ERROR' | 'WARN' | 'INFO' | 'DEBUG' | 'ALL';
+    /**
+     * 启用的品牌
+     *
+     * 选择要注入的品牌，多个值以逗号分隔；自动选择注入位置，保留原站已有导航与卡片。
+     *
+     * @remarks
+     *
+     * Possible values:
+     * - `'AppleTV'` - Apple TV
+     * - `'F1'` - F1（一级方程式赛车）
+     * - `'MLS'` - MLS（Major League Soccer）
+     * - `'MLB'` - MLB（Friday Night Baseball）
+     * - `'Lumen'` - Lumen
+     * - `'Netflix'` - Netflix
+     * - `'Yangshipin'` - 央视频
+     *
+     * @defaultValue ["AppleTV","F1","MLS","Lumen"]
+     */
+    Brands?: ('AppleTV' | 'F1' | 'MLS' | 'MLB' | 'Lumen' | 'Netflix' | 'Yangshipin')[];
 }

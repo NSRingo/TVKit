@@ -19,7 +19,6 @@ export default defineConfig({
 			path: "./dist/iRingo.TVKit.Rewrite.sgmodule",
 			template: "./template/surge.rewrite.handlebars",
 			transformEgern: {
-				enable: true,
 				path: "./dist/iRingo.TVKit.Rewrite.yaml",
 			},
 		},
